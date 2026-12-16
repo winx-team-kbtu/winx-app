@@ -162,6 +162,7 @@ services:
   kafka-winx:
     image: apache/kafka:4.0.0
     restart: unless-stopped
+    init: true  # tini как PID 1: подбирает осиротевшие процессы, зомби не копятся
     mem_limit: 512m
     environment:
       KAFKA_NODE_ID: "1"
@@ -187,11 +188,13 @@ services:
     volumes:
       - kafka_data:/var/lib/kafka/data
     healthcheck:
-      test: ["CMD-SHELL", "KAFKA_HEAP_OPTS='-Xms16m -Xmx64m' /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
-      interval: 15s
-      timeout: 10s
-      start_period: 30s
-      retries: 20
+      # Лёгкая проверка порта вместо запуска JVM (kafka-broker-api-versions.sh):
+      # на загруженном сервере JVM не укладывалась в timeout и плодила зомби-процессы.
+      test: ["CMD-SHELL", "nc -z localhost 9092 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 10
     logging: *logging
 
 volumes:
