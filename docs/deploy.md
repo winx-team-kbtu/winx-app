@@ -1,7 +1,12 @@
 # Deploy Winx to emilkalimullin.com
 
-This deployment runs the current local source, including uncommitted changes. It uses
-an independent Compose project `winx` in `/opt/winx` on `13.140.164.62`.
+For a production update, fetch `origin/main`, test the release and push any release
+changes to `main`, including fixes made during deployment. Verify the commit with
+`git ls-remote origin refs/heads/main`. Build from a clean checkout of that commit.
+The build script reads local files, so use a separate checkout if unrelated work is present.
+Include the short commit hash in the release identifier and verify the site and API after rollout.
+
+Winx uses an independent Compose project `winx` in `/opt/winx` on `13.140.164.62`.
 The existing Nginx Proxy Manager container `npm` serves `winx.emilkalimullin.com`.
 Only the frontend joins the existing `proxy` network. Databases, Kafka and Go services
 have no published host ports. `127.0.0.1:14200` provides a local frontend check.
@@ -12,7 +17,8 @@ Requires Go 1.25+, Node/npm, Python with PyYAML, and tar. Existing frontend depe
 must be installed (`cd frontend; npm ci`). From the repository root:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-server.ps1
+$release = "$(Get-Date -Format yyyyMMdd-HHmmss)-$(git rev-parse --short HEAD)"
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-server.ps1 -Release $release
 ```
 
 The script checks all Go modules, runs frontend tests, builds the production frontend

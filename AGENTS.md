@@ -1,4 +1,17 @@
 
+## Winx production updates
+
+When the user asks to update production ("обнови прод"), the request
+includes pushing the release changes to `origin/main` and deploying them.
+
+1. Fetch `origin/main` and review local changes. Keep unrelated work,
+   secrets, and generated artifacts out of the release.
+2. Test the release and commit any changes it needs, including fixes
+   found during deployment. Push them to `origin/main` before rollout.
+3. Verify the remote commit and deploy that revision using
+   `docs/deploy.md`. If a fix is needed, repeat the test and push steps.
+4. Check the live site and API, then report the deployed commit.
+
 ## Agent Skills
 
 Use installed skills when relevant to the task. Read and follow
