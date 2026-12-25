@@ -1,0 +1,86 @@
+<section class="catalogue" aria-label="Команды курса">
+  <p *ngIf="hasTeam" class="field-note catalogue-note">
+    Вы уже в команде. Чтобы подать заявку в другую, сначала выйдите из своей.
+  </p>
+  <div *ngIf="error && !selected" class="error-msg" role="alert">
+    {{ error }}<button class="btn btn-ghost" (click)="load()">Обновить</button>
+  </div>
+  <article *ngFor="let team of teams" class="open-team">
+    <div class="open-team-heading">
+      <h2>{{ team.name }}</h2>
+      <span class="muted">{{ team.member_count }} из 5</span>
+    </div>
+    <p *ngIf="team.description" class="open-team-text">{{ team.description }}</p>
+    <div *ngIf="team.looking_for.length" class="wanted">
+      <span class="muted">Ищут:</span
+      ><span *ngFor="let role of team.looking_for" class="skill">{{ role }}</span>
+    </div>
+    <div *ngIf="!hasTeam" class="open-team-action">
+      <ng-container [ngSwitch]="team.request_status">
+        <ng-container *ngSwitchCase="'pending'">
+          <span class="request-state"><app-icon name="check" [size]="16" />Заявка отправлена</span>
+          <button type="button" class="btn btn-ghost" [disabled]="busy" (click)="cancel(team)">
+            Отозвать
+          </button>
+        </ng-container>
+        <span *ngSwitchCase="'declined'" class="muted">Заявка отклонена</span>
+        <button
+          *ngSwitchDefault
+          type="button"
+          class="btn btn-outline"
+          [disabled]="busy"
+          (click)="choose(team)"
+        >
+          Подать заявку
+        </button>
+      </ng-container>
+    </div>
+  </article>
+  <div *ngIf="loading" class="spinner" aria-label="Загрузка команд"></div>
+  <div *ngIf="!loading && !error && !teams.length" class="empty-state">
+    <div class="empty-icon"><app-icon name="users" [size]="24" /></div>
+    <h3>Пока никто не набирает</h3>
+    <p>Здесь появятся команды курса, которым нужны участники.</p>
+  </div>
+  <button
+    *ngIf="hasMore && !loading"
+    type="button"
+    class="btn btn-outline load-more"
+    (click)="load(true)"
+  >
+    Показать ещё
+  </button>
+</section>
+<app-sheet
+  *ngIf="selected as team"
+  [title]="'Заявка: ' + team.name"
+  [locked]="busy"
+  (closed)="close()"
+>
+  <form class="sheet-form" (ngSubmit)="apply()">
+    <div class="sheet-body">
+      <div class="form-group">
+        <label for="request-message">Сообщение команде (необязательно)</label>
+        <textarea
+          id="request-message"
+          class="form-control"
+          name="message"
+          [(ngModel)]="message"
+          maxlength="300"
+          placeholder="Чем вы можете помочь"
+          [disabled]="busy"
+        ></textarea>
+      </div>
+      <p class="field-note">Создатель команды увидит ваше имя, роль и навыки.</p>
+      <p *ngIf="error" class="error-msg mt-16" role="alert">{{ error }}</p>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-outline" type="button" [disabled]="busy" (click)="close()">
+        Отмена
+      </button>
+      <button class="btn btn-primary" type="submit" [disabled]="busy">
+        {{ busy ? 'Отправляем…' : 'Отправить' }}
+      </button>
+    </div>
+  </form>
+</app-sheet>

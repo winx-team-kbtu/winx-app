@@ -65,6 +65,41 @@ export interface TeamPage extends Team {
   roster: Roster;
 }
 
+export interface OpenTeam {
+  id: number;
+  name: string;
+  description: string;
+  looking_for: string[];
+  member_count: number;
+  status: Team['status'];
+  request_status: '' | 'pending' | 'accepted' | 'declined';
+}
+export interface JoinRequest extends Candidate {
+  id: number;
+  message: string;
+  created_at: string;
+}
+export interface RecruitmentSettings {
+  description: string;
+  looking_for: string[];
+  is_open: boolean;
+}
+export interface Recruitment extends RecruitmentSettings {
+  team_id: number;
+  can_manage: boolean;
+  requests: JoinRequest[];
+}
+export type TaskStatus = 'todo' | 'doing' | 'done';
+export interface TaskInput {
+  title: string;
+  status: TaskStatus;
+  assignee_id: number | null;
+  due_date: string | null;
+}
+export interface TeamTask extends TaskInput {
+  id: number;
+}
+
 // Academic pages handle their own errors; existing Social flows are unchanged.
 export function academicError(
   error: unknown,
@@ -189,5 +224,54 @@ export class AcademicService {
       member_id,
       team_id,
     });
+  }
+  openTeams(course_id: number, offset = 0) {
+    return this.http.get<ApiResponse<OpenTeam[]>>(`${this.base}/teams/open`, {
+      params: { course_id, limit: 20, offset },
+    });
+  }
+  recruitment(course_id: number) {
+    return this.http.get<ApiResponse<Recruitment>>(`${this.base}/teams/recruitment`, {
+      params: { course_id },
+    });
+  }
+  saveRecruitment(course_id: number, settings: RecruitmentSettings) {
+    return this.http.put<ApiResponse<Recruitment>>(`${this.base}/teams/recruitment`, {
+      course_id,
+      ...settings,
+    });
+  }
+  applyToTeam(team_id: number, message: string) {
+    return this.http.post<ApiResponse<null>>(`${this.base}/teams/requests`, { team_id, message });
+  }
+  cancelApplication(team_id: number) {
+    return this.http.post<ApiResponse<null>>(`${this.base}/teams/requests/cancel`, { team_id });
+  }
+  decideApplication(request_id: number, decision: 'accept' | 'decline') {
+    return this.http.post<ApiResponse<null>>(`${this.base}/teams/requests/decision`, {
+      request_id,
+      decision,
+    });
+  }
+  tasks(course_id: number) {
+    return this.http.get<ApiResponse<TeamTask[]>>(`${this.base}/teams/tasks`, {
+      params: { course_id },
+    });
+  }
+  createTask(course_id: number, task: TaskInput) {
+    return this.http.post<ApiResponse<TeamTask>>(`${this.base}/teams/tasks`, {
+      course_id,
+      ...task,
+    });
+  }
+  updateTask(course_id: number, id: number, task: TaskInput) {
+    return this.http.put<ApiResponse<TeamTask>>(`${this.base}/teams/tasks`, {
+      course_id,
+      id,
+      ...task,
+    });
+  }
+  deleteTask(course_id: number, id: number) {
+    return this.http.post<ApiResponse<null>>(`${this.base}/teams/tasks/delete`, { course_id, id });
   }
 }

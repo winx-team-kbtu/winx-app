@@ -1,0 +1,77 @@
+.catalogue {
+  margin-top: 8px;
+}
+.catalogue-note {
+  padding-top: 14px;
+}
+.open-team {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.open-team-heading,
+.recruitment-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.open-team-heading h2 {
+  min-width: 0;
+  font-size: 17px;
+}
+.open-team-heading span {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.recruitment-heading .btn {
+  flex-shrink: 0;
+}
+.open-team-text {
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.wanted {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+.wanted .skill {
+  max-width: 100%;
+}
+.open-team-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.request-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--success);
+  font-size: 13px;
+  font-weight: 600;
+}
+.recruitment {
+  margin: 28px 0 12px;
+}
+.requests-heading {
+  margin-top: 26px;
+}
+.join-request {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.open-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+  font-weight: 600;
+  font-size: 13px;
+}

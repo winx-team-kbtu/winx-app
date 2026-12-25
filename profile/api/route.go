@@ -17,6 +17,8 @@ import (
 	locationHandler "winx-profile/internal/app/domain/handlers/location"
 	photoHandler "winx-profile/internal/app/domain/handlers/photo"
 	profileHandler "winx-profile/internal/app/domain/handlers/profile"
+	recruitmentHandler "winx-profile/internal/app/domain/handlers/recruitment"
+	taskHandler "winx-profile/internal/app/domain/handlers/task"
 	teamHandler "winx-profile/internal/app/domain/handlers/team"
 	conversationRepository "winx-profile/internal/app/domain/repositories/conversation"
 	erasureRepository "winx-profile/internal/app/domain/repositories/erasure"
@@ -30,6 +32,8 @@ import (
 	locationService "winx-profile/internal/app/domain/services/location"
 	photoService "winx-profile/internal/app/domain/services/photo"
 	profileService "winx-profile/internal/app/domain/services/profile"
+	recruitmentService "winx-profile/internal/app/domain/services/recruitment"
+	taskService "winx-profile/internal/app/domain/services/task"
 	teamService "winx-profile/internal/app/domain/services/team"
 	"winx-profile/pkg/cache"
 	"winx-profile/pkg/geoip"
@@ -98,6 +102,8 @@ func (s *Server) initDomainRoutes() error {
 	conversationRoutes.POST("/teammate", conversations.OpenForTeammate)
 	s.initTeamRoutes(teamHandler.NewHandler(teamService.NewService(s.pgdb), binder))
 	authUserRouter.POST("/profile/academic/teams/member", teamHandler.ManageMember(s.pgdb))
+	s.initRecruitmentRoutes(recruitmentHandler.NewHandler(recruitmentService.NewService(s.pgdb), binder))
+	s.initTaskRoutes(taskHandler.NewHandler(taskService.NewService(s.pgdb), binder))
 	s.initInternalRoutes(erasureHandler.NewHandler(erasureService.NewService(
 		erasureRepository.NewRepository(s.pgdb),
 		s.s3Storage,
@@ -160,6 +166,24 @@ func (s *Server) initTeamRoutes(handler *teamHandler.Handler) {
 	teamRoutes.GET("/me", handler.GetMine)
 	teamRoutes.POST("/join", handler.Join)
 	teamRoutes.GET("/roster", handler.Roster)
+}
+
+func (s *Server) initRecruitmentRoutes(handler *recruitmentHandler.Handler) {
+	recruitmentRoutes := authUserRouter.Group("/profile/academic/teams")
+	recruitmentRoutes.GET("/open", handler.ListOpen)
+	recruitmentRoutes.GET("/recruitment", handler.Get)
+	recruitmentRoutes.PUT("/recruitment", handler.Save)
+	recruitmentRoutes.POST("/requests", handler.Apply)
+	recruitmentRoutes.POST("/requests/cancel", handler.Cancel)
+	recruitmentRoutes.POST("/requests/decision", handler.Decide)
+}
+
+func (s *Server) initTaskRoutes(handler *taskHandler.Handler) {
+	taskRoutes := authUserRouter.Group("/profile/academic/teams/tasks")
+	taskRoutes.GET("", handler.List)
+	taskRoutes.POST("", handler.Store)
+	taskRoutes.PUT("", handler.Update)
+	taskRoutes.POST("/delete", handler.Delete)
 }
 
 // initInternalRoutes registers service-to-service endpoints. They sit behind the API key

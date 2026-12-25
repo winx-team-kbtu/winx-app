@@ -102,6 +102,40 @@ CROSS JOIN LATERAL generate_series(0, t.cnt - 1) AS g(i)
 JOIN demo_users u ON u.seq = t.first_seq + g.i * t.step
 ON CONFLICT DO NOTHING;
 
+-- Teams with free seats recruit in the course catalogue
+UPDATE teams t
+SET is_open = TRUE, description = d.description, looking_for = d.roles::jsonb
+FROM (VALUES
+ ('DEMO01', 'Visualising graph algorithms step by step. We meet twice a week.', '["Frontend developer","Designer"]'),
+ ('DEMO02', 'A judge for training problems with automatic checks.', '["QA / Data analyst"]'),
+ ('DEMO05', 'Route planner for campus deliveries, the idea is still open.', '["Backend developer","Frontend developer","Designer"]'),
+ ('DEMO06', 'Online shop for student crafts.', '["Backend developer"]')
+) AS d(code, description, roles)
+WHERE t.join_code = d.code;
+
+INSERT INTO team_join_requests (team_id, user_id, course_id, message)
+SELECT t.id, u.id, t.course_id, r.message
+FROM (VALUES
+ ('DEMO01', 22, 'I can build the interface in Angular.'),
+ ('DEMO01', 24, 'I would like to design the visualisations.'),
+ ('DEMO05', 25, 'I can take the API and the database.')
+) AS r(code, seq, message)
+JOIN teams t ON t.join_code = r.code
+JOIN demo_users u ON u.seq = r.seq
+ON CONFLICT DO NOTHING;
+
+INSERT INTO team_tasks (team_id, title, status, assignee_id, due_date, created_by)
+SELECT t.id, k.title, k.status, u.id, CURRENT_DATE + k.due, t.created_by
+FROM (VALUES
+ ('DEMO01', 'Choose the graph library',   'done',  1, -3),
+ ('DEMO01', 'Draw the main screen',       'doing', 2, -1),
+ ('DEMO01', 'Implement BFS and DFS',      'doing', 1, 4),
+ ('DEMO01', 'Prepare the presentation',   'todo',  2, 9)
+) AS k(code, title, status, seq, due)
+JOIN teams t ON t.join_code = k.code
+JOIN demo_users u ON u.seq = k.seq
+WHERE NOT EXISTS (SELECT 1 FROM team_tasks x WHERE x.team_id = t.id);
+
 -- 5. Saved candidates (Like / Pass) in Algorithms among students without a team ------
 -- students 16..25 look at 26..40: likes for 3 of every 4, passes for the rest
 INSERT INTO course_choices (user_id, candidate_id, course_id, choice)

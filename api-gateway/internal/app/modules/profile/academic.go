@@ -36,6 +36,16 @@ var AcademicRoutes = []AcademicRoute{
 	{http.MethodPost, "/academic/teams/join"},
 	{http.MethodPost, "/academic/teams/member"},
 	{http.MethodGet, "/academic/teams/roster"},
+	{http.MethodGet, "/academic/teams/open"},
+	{http.MethodGet, "/academic/teams/recruitment"},
+	{http.MethodPut, "/academic/teams/recruitment"},
+	{http.MethodPost, "/academic/teams/requests"},
+	{http.MethodPost, "/academic/teams/requests/cancel"},
+	{http.MethodPost, "/academic/teams/requests/decision"},
+	{http.MethodGet, "/academic/teams/tasks"},
+	{http.MethodPost, "/academic/teams/tasks"},
+	{http.MethodPut, "/academic/teams/tasks"},
+	{http.MethodPost, "/academic/teams/tasks/delete"},
 }
 
 // Academic returns a handler that proxies one fixed academic endpoint.

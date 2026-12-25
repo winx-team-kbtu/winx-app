@@ -6,7 +6,38 @@
   </div>
   <div *ngIf="loading" class="spinner" aria-label="Загрузка команды"></div>
   <ng-container *ngIf="course && !loading">
-    <section *ngIf="team" class="team-summary">
+    <nav *ngIf="!loadFailed" class="team-tabs" aria-label="Разделы команды">
+      <button type="button" [attr.aria-current]="view === 'team' || null" (click)="view = 'team'">
+        Моя команда
+      </button>
+      <button
+        *ngIf="team"
+        type="button"
+        [attr.aria-current]="view === 'tasks' || null"
+        (click)="view = 'tasks'"
+      >
+        Задачи
+      </button>
+      <button
+        type="button"
+        [attr.aria-current]="view === 'catalogue' || null"
+        (click)="view = 'catalogue'"
+      >
+        Команды курса
+      </button>
+    </nav>
+    <app-team-board
+      *ngIf="view === 'tasks' && team && roster"
+      [courseId]="course.id"
+      [members]="roster.members"
+      [myId]="myId"
+    />
+    <app-team-catalogue
+      *ngIf="view === 'catalogue' && !loadFailed"
+      [courseId]="course.id"
+      [hasTeam]="!!team"
+    />
+    <section *ngIf="team && view === 'team'" class="team-summary">
       <div class="team-summary-header">
         <h2>{{ team.name }}</h2>
         <button type="button" class="btn btn-outline" (click)="open('code')">
@@ -42,15 +73,21 @@
           </button>
         </article>
       </div>
+      <app-team-recruitment
+        [courseId]="course.id"
+        [full]="team.status === 'full'"
+        (joined)="load()"
+      />
       <button type="button" class="logout-link" [disabled]="busy || !myId" (click)="confirmRemoval(myId)">
         Выйти из команды
       </button>
     </section>
-    <section *ngIf="!team && !loadFailed" class="empty-state team-empty">
+    <section *ngIf="!team && !loadFailed && view === 'team'" class="empty-state team-empty">
       <div class="empty-icon"><app-icon name="users" [size]="24" /></div>
       <h3>Соберите свою команду</h3>
       <p>До 5 человек на учебный проект.</p>
       <button class="btn btn-primary" (click)="open('create')">Создать команду</button
+      ><button class="btn btn-outline join-link" (click)="view = 'catalogue'">Найти команду</button
       ><button class="btn btn-ghost join-link" (click)="open('join')">Вступить по коду</button>
     </section>
   </ng-container>
@@ -116,14 +153,18 @@
   <app-sheet *ngIf="panel === 'code' && team" title="Код команды" (closed)="close()">
     <div class="sheet-body">
       <p class="muted">
-        Отправьте код однокурснику. Он открывает «Команда» → «Вступить по коду» и вводит код.
-        Предмет команды нужно выбрать в профиле.
+        Покажите QR-код или отправьте код однокурснику. Предмет команды должен быть выбран в его
+        профиле.
       </p>
+      <app-qr-code [value]="inviteLink" label="QR-код для вступления в команду" />
       <p class="team-code">{{ team.join_code }}</p>
       <p *ngIf="copyMessage" class="field-note text-center" role="status">{{ copyMessage }}</p>
     </div>
     <div class="sheet-actions">
-      <button class="btn btn-primary" (click)="copyCode()">
+      <button class="btn btn-outline" (click)="copy(inviteLink, 'Ссылка скопирована')">
+        Скопировать ссылку
+      </button>
+      <button class="btn btn-primary" (click)="copy(team.join_code, 'Код скопирован')">
         <app-icon name="copy" [size]="16" />Скопировать код
       </button>
     </div>

@@ -27,6 +27,8 @@ span service boundaries.
 | profile | `course_choices` | `user_id`, `candidate_id` | Yes (CASCADE on both) |
 | profile | `team_members` | `user_id` | Yes (CASCADE); team size and status recalculate |
 | profile | `teams` | `created_by` | Team survives, `created_by` becomes NULL; a team left with no members is **not** removed |
+| profile | `team_join_requests` | `user_id` | Yes (CASCADE through `user_courses`) |
+| profile | `team_tasks` | `assignee_id`, `created_by` | Task stays with the team, both keys become NULL; the title is free text and is kept |
 | profile | `courses`, `interests` | none (catalogue) | n/a |
 | match | `swipes` | `swiper_id`, `swiped_id` (no FK) | **No** |
 | match | `matches` | `user_one_id`, `user_two_id` (no FK) | **No** |

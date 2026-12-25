@@ -21,6 +21,8 @@ FROM (
     UNION ALL SELECT 16, 'profile', 'course_choices', COUNT(*) FROM course_choices WHERE user_id = :uid OR candidate_id = :uid
     UNION ALL SELECT 17, 'profile', 'team_members', COUNT(*) FROM team_members WHERE user_id = :uid
     UNION ALL SELECT 18, 'profile', 'teams (created_by)', COUNT(*) FROM teams WHERE created_by = :uid
+    UNION ALL SELECT 19, 'profile', 'team_join_requests', COUNT(*) FROM team_join_requests WHERE user_id = :uid
+    UNION ALL SELECT 19, 'profile', 'team_tasks (assignee_id, created_by)', COUNT(*) FROM team_tasks WHERE assignee_id = :uid OR created_by = :uid
 
     UNION ALL SELECT 20, 'match', 'swipes', COUNT(*) FROM swipes WHERE swiper_id = :uid OR swiped_id = :uid
     UNION ALL SELECT 21, 'match', 'matches', COUNT(*) FROM matches WHERE user_one_id = :uid OR user_two_id = :uid

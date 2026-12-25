@@ -1,0 +1,107 @@
+<section class="board-section" aria-label="Задачи команды">
+  <div class="board-heading">
+    <p class="muted">Доску видят и меняют все участники команды.</p>
+    <button type="button" class="btn btn-primary" [disabled]="loading || loadFailed" (click)="add()">
+      <app-icon name="plus" [size]="16" />Задача
+    </button>
+  </div>
+  <div *ngIf="error && !form" class="error-msg" role="alert">
+    {{ error }}<button class="btn btn-ghost" (click)="load()">Обновить</button>
+  </div>
+  <div *ngIf="loading" class="spinner" aria-label="Загрузка задач"></div>
+  <div *ngIf="!loading && !loadFailed" class="board">
+    <section *ngFor="let column of statuses" class="column" [attr.aria-label]="column.label">
+      <ng-container *ngIf="inStatus(column.id) as items">
+        <h3>
+          {{ column.label }} <span>{{ items.length }}</span>
+        </h3>
+        <article *ngFor="let task of items; trackBy: trackTask" class="task">
+          <button type="button" class="task-open" (click)="edit(task)">
+            <strong [class.done]="task.status === 'done'">{{ task.title }}</strong>
+            <small>{{ assignee(task.assignee_id) }}</small>
+            <small *ngIf="task.due_date" [class.overdue]="isOverdue(task)">
+              {{ isOverdue(task) ? 'Просрочено: ' : 'До ' }}{{ task.due_date | date: 'dd.MM.yyyy' }}
+            </small>
+          </button>
+          <select
+            [attr.aria-label]="'Статус: ' + task.title"
+            [ngModel]="task.status"
+            (ngModelChange)="move(task, $event)"
+            [disabled]="busy"
+          >
+            <option *ngFor="let status of statuses" [ngValue]="status.id">{{ status.label }}</option>
+          </select>
+        </article>
+        <p *ngIf="!items.length" class="column-empty">Пусто</p>
+      </ng-container>
+    </section>
+  </div>
+</section>
+<app-sheet
+  *ngIf="form as task"
+  [title]="editedId ? 'Задача' : 'Новая задача'"
+  [locked]="busy"
+  (closed)="close()"
+>
+  <form class="sheet-form" (ngSubmit)="save()">
+    <div class="sheet-body">
+      <div class="form-group">
+        <label for="task-title">Что сделать</label>
+        <input
+          id="task-title"
+          class="form-control"
+          name="title"
+          [(ngModel)]="task.title"
+          maxlength="200"
+          required
+          autocomplete="off"
+          [disabled]="busy"
+        />
+      </div>
+      <div class="form-group">
+        <label for="task-assignee">Исполнитель</label>
+        <select
+          id="task-assignee"
+          class="form-control"
+          name="assignee"
+          [(ngModel)]="task.assignee_id"
+          [disabled]="busy"
+        >
+          <option [ngValue]="null">Без исполнителя</option>
+          <option *ngFor="let member of members" [ngValue]="member.user_id">
+            {{ assignee(member.user_id) }}
+          </option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="task-due">Дедлайн</label>
+        <input
+          id="task-due"
+          class="form-control"
+          type="date"
+          name="due"
+          [(ngModel)]="task.due_date"
+          [disabled]="busy"
+        />
+      </div>
+      <button
+        *ngIf="editedId"
+        type="button"
+        class="btn btn-ghost"
+        [disabled]="busy"
+        (click)="remove()"
+      >
+        Удалить задачу
+      </button>
+      <p *ngIf="error" class="error-msg" role="alert">{{ error }}</p>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-outline" type="button" [disabled]="busy" (click)="close()">
+        Отмена
+      </button>
+      <button class="btn btn-primary" type="submit" [disabled]="busy || !task.title.trim()">
+        {{ busy ? 'Сохраняем…' : 'Сохранить' }}
+      </button>
+    </div>
+  </form>
+</app-sheet>
