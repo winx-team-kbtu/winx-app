@@ -45,7 +45,8 @@ export class QrCodeComponent implements OnChanges {
     this.path = '';
     try {
       // Loaded on demand to keep the encoder out of the initial bundle.
-      const { create } = await import('qrcode');
+      const qr = await import('qrcode');
+      const { create } = qr.default ?? qr;
       const { size, data } = create(value, { errorCorrectionLevel: 'M' }).modules;
       if (value !== this.value) return;
       let path = '';
