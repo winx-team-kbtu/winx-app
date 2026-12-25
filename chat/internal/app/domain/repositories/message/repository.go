@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	repodto "winx-chat/internal/app/domain/core/dto/repositories/message"
 	"winx-chat/internal/app/models/models"
@@ -62,12 +63,14 @@ func (r *repository) Create(ctx context.Context, input repodto.CreateDTO) (model
 	return msg, nil
 }
 
+// ListByChatID returns the newest messages of a chat in chronological order.
+// The offset is counted back from the newest message.
 func (r *repository) ListByChatID(ctx context.Context, input repodto.ListDTO) ([]models.Message, error) {
 	var messages []models.Message
 
 	q := r.db.WithContext(ctx).
 		Where("chat_id = ?", input.ChatID).
-		Order("created_at ASC")
+		Order("id DESC")
 
 	if input.Limit > 0 {
 		q = q.Limit(input.Limit)
@@ -79,6 +82,7 @@ func (r *repository) ListByChatID(ctx context.Context, input repodto.ListDTO) ([
 	if err := q.Find(&messages).Error; err != nil {
 		return nil, fmt.Errorf("failed to list messages: %w", err)
 	}
+	slices.Reverse(messages)
 
 	return messages, nil
 }

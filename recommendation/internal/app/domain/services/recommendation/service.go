@@ -27,6 +27,7 @@ const (
 	cacheTTL    = 3 * time.Minute
 	cachePrefix = "rec:"
 	popPrefix   = "pop:"
+	anyGender   = "everyone"
 )
 
 type Service interface {
@@ -134,7 +135,7 @@ func (s *service) List(ctx context.Context, input svcDto.ListDTO) ([]svcDto.Scor
 		}
 		_, hasMeta := metaMap[c.UserID]
 		if len(interestedIn) > 0 && hasMeta {
-			if !containsString(interestedIn, meta.Gender) {
+			if !acceptsGender(interestedIn, meta.Gender) {
 				log.Printf("[rec]   skip candidateID=%d gender=%q not in interestedIn=%v", c.UserID, meta.Gender, interestedIn)
 				continue
 			}
@@ -142,7 +143,7 @@ func (s *service) List(ctx context.Context, input svcDto.ListDTO) ([]svcDto.Scor
 
 		// Reciprocal: does the candidate want to see the requesting user's gender?
 		if len(meta.InterestedIn) > 0 && myMeta.Gender != "" {
-			if !containsStringCI(meta.InterestedIn, myMeta.Gender) {
+			if !acceptsGender(meta.InterestedIn, myMeta.Gender) {
 				log.Printf("[rec]   skip candidateID=%d their interestedIn=%v doesn't include myGender=%q", c.UserID, meta.InterestedIn, myMeta.Gender)
 				continue
 			}
@@ -255,19 +256,11 @@ func parseAge(birthDate string) int {
 	return 0
 }
 
-func containsString(slice []string, s string) bool {
-	for _, v := range slice {
-		if v == s {
-			return true
-		}
-	}
-	return false
-}
-
-func containsStringCI(slice []string, s string) bool {
-	lower := strings.ToLower(s)
-	for _, v := range slice {
-		if strings.ToLower(v) == lower {
+// acceptsGender reports whether a list of gender preferences covers gender.
+// "everyone" is a preference value, not a gender, so it matches any of them.
+func acceptsGender(interestedIn []string, gender string) bool {
+	for _, v := range interestedIn {
+		if strings.EqualFold(v, anyGender) || strings.EqualFold(v, gender) {
 			return true
 		}
 	}
