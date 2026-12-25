@@ -1,7 +1,8 @@
-import { Component, ElementRef, HostListener, ViewChild } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AdminAccessService } from '../../core/services/admin-access.service';
 import { ModeService } from '../../core/services/mode.service';
 import { AuthService } from '../../core/services/auth.service';
 import { IconComponent } from '../icon/icon.component';
@@ -38,7 +39,7 @@ import { IconComponent } from '../icon/icon.component';
           >
             <app-icon [name]="link.icon" [size]="21" /><span>{{ link.label }}</span>
           </a>
-          <a routerLink="/admin" class="nav-link">
+          <a *ngIf="isAdmin" routerLink="/admin" class="nav-link">
             <app-icon name="book" [size]="21" /><span>Админка</span>
           </a>
         </nav>
@@ -63,7 +64,8 @@ import { IconComponent } from '../icon/icon.component';
   `,
   styleUrl: './navbar.component.css',
 })
-export class NavbarComponent {
+export class NavbarComponent implements OnInit {
+  isAdmin = false;
   @ViewChild('accountMenu', { static: true }) accountMenu!: ElementRef<HTMLDetailsElement>;
   closeAccount(): void {
     this.accountMenu.nativeElement.open = false;
@@ -94,7 +96,11 @@ export class NavbarComponent {
     public mode: ModeService,
     public router: Router,
     public auth: AuthService,
+    private adminAccess: AdminAccessService,
   ) {}
+  ngOnInit(): void {
+    void this.adminAccess.canAccess().then((allowed) => (this.isAdmin = allowed));
+  }
   get links() {
     return this.mode.current() === 'team' ? this.teamLinks : this.socialLinks;
   }
