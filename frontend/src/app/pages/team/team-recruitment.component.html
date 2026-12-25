@@ -1,0 +1,102 @@
+<section class="recruitment" aria-label="Набор в команду">
+  <div *ngIf="error && !editing" class="error-msg" role="alert">
+    {{ error }}<button *ngIf="!recruitment" class="btn btn-ghost" (click)="load()">Повторить</button>
+  </div>
+  <ng-container *ngIf="recruitment as info">
+    <div class="recruitment-heading">
+      <div>
+        <h3>Набор в команду</h3>
+        <p class="field-note">
+          {{
+            !info.is_open
+              ? 'Закрыт. Команды нет в каталоге курса.'
+              : full
+                ? 'Все места заняты. Команда скрыта из каталога.'
+                : 'Открыт. Команда видна в каталоге курса.'
+          }}
+        </p>
+      </div>
+      <button *ngIf="info.can_manage" type="button" class="btn btn-outline" (click)="edit()">
+        {{ info.is_open ? 'Изменить' : 'Открыть набор' }}
+      </button>
+    </div>
+    <p *ngIf="info.description" class="open-team-text">{{ info.description }}</p>
+    <div *ngIf="info.looking_for.length" class="wanted">
+      <span class="muted">Ищем:</span
+      ><span *ngFor="let role of info.looking_for" class="skill">{{ role }}</span>
+    </div>
+    <ng-container *ngIf="info.requests.length">
+      <h3 class="requests-heading">Заявки · {{ info.requests.length }}</h3>
+      <article *ngFor="let request of info.requests" class="join-request">
+        <strong>{{ request.name || 'Студент' }}</strong>
+        <p *ngIf="request.preferred_role" class="muted">{{ request.preferred_role }}</p>
+        <p *ngIf="request.message" class="open-team-text">{{ request.message }}</p>
+        <div *ngIf="request.skills.length" class="wanted">
+          <span *ngFor="let skill of request.skills" class="skill">{{ skill }}</span>
+        </div>
+        <div class="open-team-action">
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="busy || full"
+            (click)="decide(request, 'accept')"
+          >
+            Принять
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            [disabled]="busy"
+            (click)="decide(request, 'decline')"
+          >
+            Отклонить
+          </button>
+        </div>
+      </article>
+    </ng-container>
+  </ng-container>
+</section>
+<app-sheet *ngIf="editing" title="Набор в команду" [locked]="busy" (closed)="close()">
+  <form class="sheet-form" (ngSubmit)="save()">
+    <div class="sheet-body">
+      <label class="open-toggle"
+        ><input type="checkbox" name="isOpen" [(ngModel)]="isOpen" [disabled]="busy" />Показывать
+        команду в каталоге курса</label
+      >
+      <div class="form-group">
+        <label for="team-description">О проекте</label>
+        <textarea
+          id="team-description"
+          class="form-control"
+          name="description"
+          [(ngModel)]="description"
+          maxlength="500"
+          placeholder="Что делаете и на чём"
+          [disabled]="busy"
+        ></textarea>
+      </div>
+      <div class="form-group">
+        <label for="team-roles">Кого ищете</label>
+        <input
+          id="team-roles"
+          class="form-control"
+          name="roles"
+          [(ngModel)]="roles"
+          placeholder="Backend, дизайнер"
+          autocomplete="off"
+          [disabled]="busy"
+        />
+        <p class="field-note">До 5 ролей через запятую.</p>
+      </div>
+      <p *ngIf="error" class="error-msg" role="alert">{{ error }}</p>
+    </div>
+    <div class="sheet-actions">
+      <button class="btn btn-outline" type="button" [disabled]="busy" (click)="close()">
+        Отмена
+      </button>
+      <button class="btn btn-primary" type="submit" [disabled]="busy">
+        {{ busy ? 'Сохраняем…' : 'Сохранить' }}
+      </button>
+    </div>
+  </form>
+</app-sheet>

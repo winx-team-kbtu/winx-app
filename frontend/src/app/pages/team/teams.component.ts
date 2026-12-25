@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   AcademicService,
   Candidate,
@@ -15,12 +15,27 @@ import {
 import { CoursePickerComponent } from '../../shared/course-picker/course-picker.component';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { SheetComponent } from '../../shared/sheet/sheet.component';
+import { QrCodeComponent } from '../../shared/qr-code/qr-code.component';
+import { TeamBoardComponent } from './team-board.component';
+import { TeamCatalogueComponent } from './team-catalogue.component';
+import { TeamRecruitmentComponent } from './team-recruitment.component';
 import { courseName } from '../../shared/text';
 
 @Component({
   selector: 'app-teams',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CoursePickerComponent, IconComponent, SheetComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    CoursePickerComponent,
+    IconComponent,
+    SheetComponent,
+    QrCodeComponent,
+    TeamBoardComponent,
+    TeamCatalogueComponent,
+    TeamRecruitmentComponent,
+  ],
   templateUrl: './teams.component.html',
   styleUrls: ['./team.css', './teams.component.css'],
 })
@@ -30,6 +45,7 @@ export class TeamsComponent {
   team: Team | null = null;
   roster: Roster | null = null;
   member: Candidate | null = null;
+  view: 'team' | 'tasks' | 'catalogue' = 'team';
   panel: 'create' | 'join' | 'code' | 'remove' | null = null;
   removalID = 0;
   name = '';
@@ -42,10 +58,18 @@ export class TeamsComponent {
   myId = 0;
   courseName = courseName;
   private requestId = 0;
+  private invitedCode: string;
   constructor(
     private api: AcademicService,
     private router: Router,
-  ) {}
+    private route: ActivatedRoute,
+  ) {
+    // Set when the page is opened from a team QR code.
+    this.invitedCode = (this.route.snapshot.queryParamMap.get('join') ?? '').trim().toUpperCase();
+  }
+  get inviteLink(): string {
+    return `${location.origin}/team/teams?join=${this.team?.join_code ?? ''}`;
+  }
   openMember(person: Candidate): void {
     this.error = '';
     this.member = person;
@@ -90,7 +114,22 @@ export class TeamsComponent {
     this.member = null;
     this.name = '';
     this.copyMessage = '';
+    this.view = 'team';
     void this.load();
+    this.openInvitation();
+  }
+  // The code is only filled in: joining always needs an explicit confirmation.
+  private openInvitation(): void {
+    if (!this.invitedCode) return;
+    this.joinCode = this.invitedCode.slice(0, 6);
+    this.invitedCode = '';
+    this.open('join');
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { join: null, course: this.course?.id ?? null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
   open(panel: 'create' | 'join' | 'code'): void {
     this.error = '';
@@ -155,6 +194,7 @@ export class TeamsComponent {
       const result = await firstValueFrom(this.api.joinTeam(this.joinCode.trim().toUpperCase()));
       this.joinCode = '';
       this.panel = null;
+      this.view = 'team';
       if (this.course?.id === result.data.course_id) await this.load();
       else this.picker.selectId(result.data.course_id);
     } catch (err) {
@@ -163,11 +203,10 @@ export class TeamsComponent {
       this.busy = false;
     }
   }
-  async copyCode(): Promise<void> {
-    if (!this.team) return;
+  async copy(value: string, message: string): Promise<void> {
     try {
-      await navigator.clipboard.writeText(this.team.join_code);
-      this.copyMessage = 'Код скопирован';
+      await navigator.clipboard.writeText(value);
+      this.copyMessage = message;
     } catch {
       this.copyMessage = 'Выделите код и скопируйте вручную.';
     }

@@ -190,3 +190,30 @@
     width: 100%;
   }
 }
+
+.team-tabs {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.team-tabs button {
+  min-height: 44px;
+  flex-shrink: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.team-tabs button:focus-visible {
+  outline-offset: -3px;
+}
+
+.team-tabs button[aria-current] {
+  border-color: var(--accent);
+  color: var(--ink);
+}

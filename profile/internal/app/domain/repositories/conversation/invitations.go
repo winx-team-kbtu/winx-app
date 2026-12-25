@@ -124,7 +124,11 @@ func answerInvitation(tx *gorm.DB, room lockedRoom, user, invitationID int64, ac
 		return err
 	}
 	if !joined {
-		if err := tx.Exec(`INSERT INTO team_members(team_id,user_id,course_id) VALUES(?,?,?)`, invite.TeamID, user, room.CourseID).Error; err != nil {
+		err := team.AddMember(tx, invite.TeamID, user, room.CourseID)
+		if errors.Is(err, team.ErrAlreadyInTeam) {
+			return ErrAlreadyMember
+		}
+		if err != nil {
 			return err
 		}
 	}

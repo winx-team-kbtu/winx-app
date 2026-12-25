@@ -21,6 +21,7 @@
             "outputPath": "dist/winx-frontend",
             "index": "src/index.html",
             "browser": "src/main.ts",
+            "allowedCommonJsDependencies": ["qrcode", "dijkstrajs"],
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
             "assets": [

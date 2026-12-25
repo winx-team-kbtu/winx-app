@@ -68,6 +68,16 @@ func TestAcademicRoutes_AreTheExpectedAllowList(t *testing.T) {
 		"POST /academic/teams/join",
 		"POST /academic/teams/member",
 		"GET /academic/teams/roster",
+		"GET /academic/teams/open",
+		"GET /academic/teams/recruitment",
+		"PUT /academic/teams/recruitment",
+		"POST /academic/teams/requests",
+		"POST /academic/teams/requests/cancel",
+		"POST /academic/teams/requests/decision",
+		"GET /academic/teams/tasks",
+		"POST /academic/teams/tasks",
+		"PUT /academic/teams/tasks",
+		"POST /academic/teams/tasks/delete",
 	}, got)
 
 	for _, r := range AcademicRoutes {

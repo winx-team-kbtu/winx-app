@@ -1,0 +1,95 @@
+.board-section {
+  margin-top: 20px;
+}
+.board-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.board-heading .btn {
+  flex-shrink: 0;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px;
+}
+.column {
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+.column h3 {
+  margin-bottom: 12px;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.column h3 span,
+.column-empty {
+  color: var(--muted);
+  font-weight: 500;
+}
+.column-empty {
+  font-size: 12px;
+}
+.task {
+  margin-bottom: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.task:last-child {
+  margin-bottom: 0;
+}
+.task-open {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.task-open strong {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.task-open .done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.task-open small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.task-open .overdue {
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+.task select {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+@media (max-width: 640px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .task select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

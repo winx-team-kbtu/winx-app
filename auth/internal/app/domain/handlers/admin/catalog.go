@@ -23,6 +23,7 @@ var entities = []Entity{
 	{Name: "courses", Label: "Предметы"}, {Name: "user_courses", Label: "Выбранные предметы"},
 	{Name: "academic_profiles", Label: "Академические профили"}, {Name: "course_choices", Label: "Выбор тиммейтов"},
 	{Name: "teams", Label: "Команды"}, {Name: "team_members", Label: "Участники команд"}, {Name: "team_invitations", Label: "Приглашения"},
+	{Name: "team_join_requests", Label: "Заявки в команды"}, {Name: "team_tasks", Label: "Задачи команд"},
 	{Name: "chats", Label: "Чаты"}, {Name: "messages", Label: "Сообщения"},
 	{Name: "notification_types", Label: "Типы уведомлений"}, {Name: "notifications", Label: "Уведомления"},
 	{Name: "admin_audit_logs", Label: "Журнал действий", ReadOnly: true},

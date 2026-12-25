@@ -65,6 +65,9 @@ func TestPilotMode_AcademicAndOtherRoutesStayRegistered(t *testing.T) {
 		"GET /api/v1/profile/academic/deck",
 		"POST /api/v1/profile/academic/teams/join",
 		"GET /api/v1/profile/academic/teams/roster",
+		"GET /api/v1/profile/academic/teams/open",
+		"POST /api/v1/profile/academic/teams/requests",
+		"GET /api/v1/profile/academic/teams/tasks",
 	} {
 		require.True(t, registered[want], "%s must stay available in pilot mode", want)
 	}

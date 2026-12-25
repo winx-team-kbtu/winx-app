@@ -78,11 +78,11 @@ func (r *repository) Create(ctx context.Context, userID, courseID int64, name, j
 			return err
 		}
 
-		return tx.Exec(
-			`INSERT INTO team_members (team_id, user_id, course_id) VALUES (?, ?, ?)`,
-			team.ID, userID, courseID,
-		).Error
+		return AddMember(tx, team.ID, userID, courseID)
 	})
+	if errors.Is(err, ErrAlreadyInTeam) || errors.Is(err, ErrCourseNotSelected) {
+		return models.Team{}, err
+	}
 	if err != nil {
 		return models.Team{}, mapCreateError(err)
 	}
@@ -90,6 +90,25 @@ func (r *repository) Create(ctx context.Context, userID, courseID int64, name, j
 	team.MemberCount = 1
 
 	return team, nil
+}
+
+// AddMember is the only way a user becomes a team member. It also withdraws the
+// user's pending join requests for the course, so no other creator can act on
+// them later. The caller must run it in a transaction that locks the team.
+func AddMember(tx *gorm.DB, teamID, userID, courseID int64) error {
+	if err := tx.Exec(
+		`INSERT INTO team_members (team_id, user_id, course_id) VALUES (?, ?, ?)`, teamID, userID, courseID,
+	).Error; err != nil {
+		return mapCreateError(err)
+	}
+
+	if err := tx.Exec(
+		`DELETE FROM team_join_requests WHERE user_id = ? AND course_id = ? AND status = 'pending'`, userID, courseID,
+	).Error; err != nil {
+		return fmt.Errorf("withdraw join requests: %w", err)
+	}
+
+	return nil
 }
 
 func mapCreateError(err error) error {
@@ -180,10 +199,7 @@ func (r *repository) Join(ctx context.Context, userID int64, joinCode string) (m
 			return ErrTeamFull
 		}
 
-		if err := tx.Exec(
-			`INSERT INTO team_members (team_id, user_id, course_id) VALUES (?, ?, ?)`,
-			team.ID, userID, team.CourseID,
-		).Error; err != nil {
+		if err := AddMember(tx, team.ID, userID, team.CourseID); err != nil {
 			return err
 		}
 
