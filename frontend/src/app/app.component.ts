@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [RouterOutlet, NavbarComponent, CommonModule],
   template: `
-    <app-navbar *ngIf="auth.isLoggedIn() && !router.url.startsWith('/onboarding') && !router.url.startsWith('/admin')"></app-navbar>
+    <app-navbar *ngIf="showNavbar"></app-navbar>
     <router-outlet></router-outlet>
   `,
   styles: [
@@ -23,7 +23,14 @@ import { CommonModule } from '@angular/common';
 })
 export class AppComponent {
   constructor(
-    public auth: AuthService,
-    public router: Router,
+    private auth: AuthService,
+    private router: Router,
   ) {}
+
+  get showNavbar(): boolean {
+    const path = this.router.routerState.snapshot.root.firstChild?.routeConfig?.path;
+    return (
+      this.auth.isLoggedIn() && !!path && !['login', 'register', 'onboarding', 'admin'].includes(path)
+    );
+  }
 }

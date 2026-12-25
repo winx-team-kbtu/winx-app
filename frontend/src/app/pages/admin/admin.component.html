@@ -1,12 +1,17 @@
 <div class="admin-shell">
   <aside class="admin-rail">
-    <a routerLink="/" class="admin-brand" aria-label="Winx">winx<span>.</span></a>
-    <nav aria-label="Панель администратора">
+    <a routerLink="/admin" class="admin-brand" aria-label="Панель администратора Winx">winx<span>.</span></a>
+    <nav *ngIf="!accessDenied" aria-label="Панель администратора">
       <button type="button" (click)="choose('overview')" [class.current]="nav === 'overview'" [attr.aria-current]="nav === 'overview' ? 'page' : null"><app-icon name="book" [size]="17" />Сводка</button>
       <button type="button" (click)="choose('data')" [class.current]="nav === 'data'" [attr.aria-current]="nav === 'data' ? 'page' : null"><app-icon name="users" [size]="17" />Данные</button>
       <button type="button" (click)="choose('audit')" [class.current]="nav === 'audit'" [attr.aria-current]="nav === 'audit' ? 'page' : null"><app-icon name="check" [size]="17" />Журнал действий</button>
     </nav>
-    <a class="return-link" routerLink="/"><app-icon name="back" [size]="17" />Назад в Winx</a>
+    <div class="admin-actions">
+      <a *ngIf="accessDenied" [routerLink]="mode.home()">
+        <app-icon name="back" [size]="17" />Вернуться в Winx
+      </a>
+      <button type="button" (click)="auth.logout()"><app-icon name="logout" [size]="17" />Выйти</button>
+    </div>
   </aside>
   <main class="admin-main">
     <header class="admin-heading">

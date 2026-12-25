@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
+import { ModeService } from '../../core/services/mode.service';
 import { ApiResponse } from '../../core/services/profile.service';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { SheetComponent } from '../../shared/sheet/sheet.component';
@@ -63,7 +65,11 @@ export class AdminComponent implements OnInit {
   panelError = '';
   private revision = 0;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    protected auth: AuthService,
+    protected mode: ModeService,
+  ) {}
 
   ngOnInit(): void { void this.initialize(); }
   async initialize(): Promise<void> {

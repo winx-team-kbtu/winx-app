@@ -46,7 +46,7 @@ func (r *repository) GetByEmail(ctx context.Context, email string) (models.User,
 func (r *repository) GetById(ctx context.Context, id int64) (models.User, error) {
 	var user models.User
 
-	if err := r.db.WithContext(ctx).Where("id = ?", id).First(&user).Error; err != nil {
+	if err := r.db.WithContext(ctx).Preload("Role").Where("id = ?", id).First(&user).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return models.User{}, ErrNotFound
 		}

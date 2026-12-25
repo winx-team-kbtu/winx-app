@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { AdminAccessService } from '../services/admin-access.service';
 import { AuthService } from '../services/auth.service';
 import { safeReturnUrl } from '../services/auth-session';
 import { ModeService } from '../services/mode.service';
@@ -9,12 +10,19 @@ export const authGuard: CanActivateFn = async (route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const onboarding = inject(OnboardingService);
-  auth.sessionId();
-  if (!auth.isLoggedIn())
+  const sessionId = auth.sessionId();
+  if (!sessionId)
     return router.createUrlTree(['/login'], {
       queryParams: { returnUrl: safeReturnUrl(state.url) },
     });
-  if (route.routeConfig?.path === 'onboarding' || route.routeConfig?.path === 'admin') return true;
+  const path = route.routeConfig?.path;
+  if (path === 'admin') return true;
+
+  const isAdmin = await inject(AdminAccessService).canAccess();
+  if (auth.sessionId() !== sessionId) return false;
+  if (isAdmin) return router.parseUrl('/admin');
+  if (path === 'onboarding') return true;
+
   try {
     if (!(await onboarding.required())) return true;
   } catch {
@@ -26,13 +34,16 @@ export const authGuard: CanActivateFn = async (route, state) => {
   });
 };
 
-export const guestGuard: CanActivateFn = (route) => {
+export const guestGuard: CanActivateFn = async (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
   const mode = inject(ModeService);
-  auth.sessionId();
-  return (
-    !auth.isLoggedIn() ||
-    router.parseUrl(safeReturnUrl(route.queryParamMap.get('returnUrl')) || mode.home())
-  );
+  const sessionId = auth.sessionId();
+  if (!sessionId) return true;
+
+  const isAdmin = await inject(AdminAccessService).canAccess();
+  if (auth.sessionId() !== sessionId) return false;
+  if (isAdmin) return router.parseUrl('/admin');
+
+  return router.parseUrl(safeReturnUrl(route.queryParamMap.get('returnUrl')) || mode.home());
 };

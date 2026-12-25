@@ -11,6 +11,7 @@ import (
 	"auth/internal/app/domain/resources"
 	service "auth/internal/app/domain/services"
 	uservalidationservice "auth/internal/app/domain/validation-services/user"
+	"auth/internal/app/models/models"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -145,7 +146,13 @@ func (h *Handler) CheckToken(ctx *gin.Context) {
 		return
 	}
 
-	userResource := resources.NewResource(user)
+	userResource := struct {
+		*resources.Resource
+		IsAdmin bool `json:"is_admin"`
+	}{
+		Resource: resources.NewResource(user),
+		IsAdmin:  user.DeletionRequestedAt == nil && user.Role != nil && user.Role.Slug == models.RoleSlugAdmin,
+	}
 	ctx.JSON(http.StatusOK, response.SuccessResponse(userResource, response.OK))
 }
 

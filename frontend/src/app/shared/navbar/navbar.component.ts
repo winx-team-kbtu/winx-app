@@ -38,6 +38,9 @@ import { IconComponent } from '../icon/icon.component';
           >
             <app-icon [name]="link.icon" [size]="21" /><span>{{ link.label }}</span>
           </a>
+          <a routerLink="/admin" class="nav-link">
+            <app-icon name="book" [size]="21" /><span>Админка</span>
+          </a>
         </nav>
         <details class="account-menu" #accountMenu>
           <summary aria-label="Аккаунт" title="Аккаунт">

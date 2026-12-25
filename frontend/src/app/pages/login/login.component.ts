@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { AdminAccessService } from '../../core/services/admin-access.service';
 import { AuthService } from '../../core/services/auth.service';
 import { authError } from '../../core/services/auth-feedback';
 import { safeReturnUrl } from '../../core/services/auth-session';
@@ -35,6 +36,7 @@ export class LoginComponent {
   readonly notice: string;
   constructor(
     private auth: AuthService,
+    private adminAccess: AdminAccessService,
     private router: Router,
     private profileService: ProfileService,
     private mode: ModeService,
@@ -48,14 +50,24 @@ export class LoginComponent {
     this.error = '';
     this.loading = true;
     this.auth.login(this.email.trim(), this.password).subscribe({
-      next: () => this.redirect(),
+      next: () => void this.redirect(),
       error: (error) => {
         this.error = authError(error, 'login');
         this.loading = false;
       },
     });
   }
-  private redirect(): void {
+  private async redirect(): Promise<void> {
+    const sessionId = this.auth.sessionId();
+    const isAdmin = await this.adminAccess.canAccess();
+    if (this.auth.sessionId() !== sessionId) {
+      this.loading = false;
+      return;
+    }
+    if (isAdmin) {
+      void this.router.navigateByUrl('/admin', { replaceUrl: true });
+      return;
+    }
     if (this.returnUrl) {
       void this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
       return;

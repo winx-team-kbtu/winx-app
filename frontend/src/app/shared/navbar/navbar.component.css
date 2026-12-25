@@ -54,6 +54,7 @@
   font-size: 13px;
   font-weight: 500;
   border-radius: 8px;
+  touch-action: manipulation;
 }
 .nav-link.active {
   color: var(--accent);
@@ -194,6 +195,11 @@
   }
   .account-menu summary {
     padding: 10px;
+  }
+}
+@media (min-width: 641px) and (max-width: 740px) {
+  .nav-link app-icon {
+    display: none;
   }
 }
 @media (max-width: 640px) {
